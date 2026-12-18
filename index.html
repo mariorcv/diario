@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://fonts.googleapis.com https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi diario</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Diario"><meta name="robots" content="noindex">
+<meta name="theme-color" content="#f5f0e8" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#1a1816" media="(prefers-color-scheme:dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f0e8; --card:#fffdf9; --ink:#2a2622; --muted:#7a7067; --line:#e5dccf;
+    --accent:#8a5a3b; --accent-soft:#f1e4d8; --chip:#f3ece3;
+    --m1:#b4513f; --m2:#d38c58; --m3:#c8b25a; --m4:#7aa66b; --m5:#3f8a6e;
+    --shadow:0 1px 2px rgba(60,40,20,.05),0 4px 16px rgba(60,40,20,.05);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#1a1816; --card:#24211e; --ink:#eee7dc; --muted:#a3988b; --line:#38332e;
+      --accent:#dca47c; --accent-soft:#3a2d24; --chip:#2e2a26;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 80px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  h1{font:600 30px/1.1 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+  h2{font:600 19px/1.2 Fraunces,Georgia,serif;margin:0 0 10px}
+  .status{font-size:12.5px;color:var(--muted)}
+  .status.err{color:var(--m1)}
+  nav{display:flex;gap:4px;margin:16px 0 18px;background:var(--chip);padding:4px;border-radius:12px}
+  nav button{flex:1;border:0;background:transparent;color:var(--muted);font:500 14px Inter,sans-serif;padding:9px 6px;border-radius:9px;cursor:pointer}
+  nav button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .banner{background:var(--accent-soft);border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 14px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .hint{color:var(--muted);font-size:13px;margin:-4px 0 10px}
+  .datebar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .datebar .d{flex:1;text-align:center;font:600 20px Fraunces,Georgia,serif}
+  .icon{border:1px solid var(--line);background:var(--card);color:var(--ink);width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer}
+  .icon:disabled{opacity:.35;cursor:default}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 13.5px Inter,sans-serif;padding:8px 12px;border-radius:10px;cursor:pointer}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--card)}
+  .btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+  .moods{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .mood{border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:10px 4px 8px;cursor:pointer;color:var(--ink);font:500 12.5px Inter,sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .mood span{font-size:26px;line-height:1}
+  .mood.on{border-color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,transparent)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.row2{grid-template-columns:1fr}}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);font:500 13px Inter,sans-serif;padding:6px 11px;border-radius:999px;cursor:pointer}
+  .chip.on{background:var(--accent);border-color:var(--accent);color:var(--card)}
+  .lvl{display:flex;gap:6px}
+  .lvl .chip{flex:1;text-align:center;padding:7px 0}
+  label.sm{display:block;font-size:13px;font-weight:600;margin-bottom:8px}
+  textarea,input[type=text],input[type=number],input[type=search]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:15px/1.6 Inter,sans-serif;border-radius:10px;padding:10px 12px;outline:none}
+  textarea{resize:none;min-height:110px;overflow:hidden}
+  textarea.big{min-height:180px;font-family:Fraunces,Georgia,serif;font-size:16.5px;line-height:1.7}
+  textarea:focus,input:focus{border-color:var(--accent)}
+  .prompt{display:flex;gap:8px;align-items:center;background:var(--accent-soft);border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13.5px}
+  .prompt p{margin:0;flex:1;font-style:italic}
+  .grat{display:flex;flex-direction:column;gap:8px}
+  .grat div{display:flex;align-items:center;gap:8px}
+  .grat b{color:var(--muted);font-weight:500;width:14px}
+  .foot{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12.5px;padding:4px 2px;flex-wrap:wrap;gap:8px}
+  .linkbtn{background:none;border:0;color:var(--muted);font:12.5px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:0}
+  .linkbtn.danger{color:var(--m1)}
+  .disabled{opacity:.5;pointer-events:none}
+  .opinion{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+  .opinion .out{white-space:pre-wrap;font-family:Fraunces,Georgia,serif;font-size:16px;line-height:1.7;margin:4px 0 10px}
+  .opinion .out:empty{display:none}
+  .opinion .out.thinking{color:var(--muted);font-style:italic;font-family:Inter,sans-serif;font-size:14px}
+  .opinion .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .opinion .meta{color:var(--muted);font-size:12px;margin-left:auto}
+  .btn:disabled{opacity:.45;cursor:default}
+  /* calendar */
+  .calhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .calhead .d{flex:1;text-align:center;font:600 19px Fraunces,Georgia,serif}
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal .wd{text-align:center;font-size:11.5px;color:var(--muted);font-weight:600;padding-bottom:2px}
+  .day{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-size:13px;color:var(--ink);position:relative;padding:0}
+  .day.out{visibility:hidden}
+  .day.today{outline:2px solid var(--accent);outline-offset:1px}
+  .day.future{opacity:.35;cursor:default}
+  .day .e{font-size:15px;line-height:1}
+  .day .dot{width:5px;height:5px;border-radius:50%;background:var(--muted);margin-top:3px}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  /* stats */
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+  @media (max-width:560px){.tiles{grid-template-columns:repeat(2,1fr)}}
+  .tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .tile .v{font:600 26px Fraunces,Georgia,serif}
+  .tile .l{font-size:12px;color:var(--muted)}
+  .barlist{display:flex;flex-direction:column;gap:7px}
+  .barrow{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:10px;font-size:13px}
+  .bar{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+  .barrow .n{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  svg text{fill:var(--muted);font:11px Inter,sans-serif}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:18px 0}
+  /* history */
+  .entry{border-top:1px solid var(--line);padding:12px 2px;cursor:pointer}
+  .entry:first-child{border-top:0}
+  .entry .h{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px}
+  .entry .s{color:var(--muted);font-size:13.5px;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  mark{background:var(--accent-soft);color:inherit;border-radius:3px;padding:0 2px}
+  /* breathing */
+  .overlay{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 94%,transparent);display:none;align-items:center;justify-content:center;flex-direction:column;gap:28px;z-index:10}
+  .overlay.on{display:flex}
+  .circle{width:110px;height:110px;border-radius:50%;background:color-mix(in srgb,var(--m5) 35%,transparent);border:2px solid var(--m5);transition:transform 4s ease-in-out}
+  .circle.big{transform:scale(2)}
+  .phase{font:600 22px Fraunces,Georgia,serif}
+  .sub{color:var(--muted);font-size:13px}
+  textarea,input[type=text],input[type=number],input[type=search],input[type=password]{font-size:16px}
+  input[type=password]{width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:11px 12px;outline:none;font-family:Inter,sans-serif}
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  [hidden]{display:none!important}
+  .wrap.locked{display:none}
+  .wrap.veil{filter:blur(18px)}
+  #lock{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20;overflow:auto}
+  #lock form{width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px}
+  #lock p{margin:0;color:var(--muted);font-size:14.5px}
+  #lock .err{color:var(--m1);min-height:20px}
+  #lock .btn{padding:12px;font-size:15px}
+  .tools{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<div id="lock"><form id="lockForm" autocomplete="on">
+  <h1 id="lockTitle">Mi diario</h1><p id="lockText">Abriendo…</p>
+  <label class="sm" for="pw1" id="pwLabel" hidden>Contraseña</label><input type="password" id="pw1" autocomplete="current-password" hidden>
+  <label class="sm" for="pw2" id="pw2Label" hidden>Repítela</label><input type="password" id="pw2" autocomplete="new-password" hidden>
+  <p class="err" id="lockErr" role="alert"></p>
+  <button class="btn primary" id="lockGo" hidden>Entrar</button>
+  <button type="button" class="btn ghost" id="lockAlt" hidden></button>
+</form></div>
+<div class="wrap locked" id="app">
+  <header>
+    <h1>Mi diario</h1>
+    <span class="status" id="status">Cargando…</span>
+  </header>
+  <nav id="tabs">
+    <button data-v="escribir" class="on">Escribir</button>
+    <button data-v="calendario">Calendario</button>
+    <button data-v="tendencias">Tendencias</button>
+    <button data-v="historial">Historial</button>
+  </nav>
+  <div id="banner"></div>
+
+  <!-- ESCRIBIR -->
+  <section id="v-escribir">
+    <div class="datebar">
+      <button class="icon" id="prevDay" aria-label="Día anterior">‹</button>
+      <div class="d" id="dateLabel"></div>
+      <button class="icon" id="nextDay" aria-label="Día siguiente">›</button>
+    </div>
+    <div id="editor" class="disabled">
+      <div class="card">
+        <h2>¿Cómo ha ido el día?</h2>
+        <div class="moods" id="moods"></div>
+      </div>
+      <div class="row2">
+        <div class="card">
+          <label class="sm">Energía</label>
+          <div class="lvl" id="energy"></div>
+        </div>
+        <div class="card">
+          <label class="sm" for="sleep">Horas de sueño anoche</label>
+          <input type="number" id="sleep" min="0" max="16" step="0.5" placeholder="p. ej. 7.5" inputmode="decimal">
+        </div>
+      </div>
+      <div class="card">
+        <h2>¿Qué sientes?</h2>
+        <p class="hint">Marca todas las que encajen. No hay respuestas malas.</p>
+        <div class="chips" id="emotions"></div>
+      </div>
+      <div class="card">
+        <h2>¿Qué ha marcado el día?</h2>
+        <div class="chips" id="areas"></div>
+      </div>
+      <div class="card">
+        <h2>Cuéntame tu día</h2>
+        <div class="prompt"><p id="promptText"></p><button class="btn ghost" id="newPrompt" title="Otra pregunta">↻</button><button class="btn" id="usePrompt">Usar</button></div>
+        <textarea class="big" id="text" placeholder="Qué has hecho, qué ha pasado, con quién has estado…"></textarea>
+      </div>
+      <div class="card">
+        <h2>Lo que llevas dentro</h2>
+        <p class="hint">Lo que te ronda, lo que te preocupa o lo que no le has contado a nadie. Aquí no hace falta filtrar.</p>
+        <textarea id="feelings" placeholder="Escribe sin pensar demasiado…"></textarea>
+      </div>
+      <div class="card">
+        <h2>Tres cosas buenas de hoy</h2>
+        <div class="grat">
+          <div><b>1</b><input type="text" data-g="0" placeholder="Por pequeña que sea"></div>
+          <div><b>2</b><input type="text" data-g="1"></div>
+          <div><b>3</b><input type="text" data-g="2"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="card">
+          <label class="sm" for="win">🏆 Victoria del día</label>
+          <input type="text" id="win" placeholder="Algo que hiciste bien">
+        </div>
+        <div class="card">
+          <label class="sm" for="improve">➡️ Mañana mejoro en…</label>
+          <input type="text" id="improve" placeholder="Una sola cosa, concreta">
+        </div>
+      </div>
+      <div class="card opinion" id="opCard">
+        <h2>Opinión sincera</h2>
+        <p class="hint" id="opHint"></p>
+        <div class="out" id="opOut"></div>
+        <div class="acts">
+          <button class="btn primary" id="opAsk">Copiar para Claude</button>
+          <span class="meta" id="opMeta"></span>
+        </div>
+      </div>
+      <div class="foot">
+        <span id="wordCount">0 palabras</span>
+        <span>
+          <button class="linkbtn" id="breathe">Respirar 1 minuto</button>
+          &nbsp;·&nbsp;
+          <span id="delWrap"><button class="linkbtn danger" id="delBtn">Borrar este día</button></span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALENDARIO -->
+  <section id="v-calendario" hidden>
+    <div class="card">
+      <div class="calhead">
+        <button class="icon" id="prevMonth" aria-label="Mes anterior">‹</button>
+        <div class="d" id="monthLabel"></div>
+        <button class="icon" id="nextMonth" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cal" id="cal"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <!-- TENDENCIAS -->
+  <section id="v-tendencias" hidden>
+    <div id="lowNote"></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="card">
+      <h2>Ánimo · últimos 30 días</h2>
+      <div id="moodChart"></div>
+    </div>
+    <div class="card">
+      <h2>Emociones más repetidas · 30 días</h2>
+      <div id="emoList"></div>
+    </div>
+    <div class="card">
+      <h2>Tu ánimo según lo que haces</h2>
+      <p class="hint">Ánimo medio (1–5) de los días en que marcaste cada cosa. Aparece cuando hay al menos 2 días.</p>
+      <div id="areaList"></div>
+    </div>
+  </section>
+
+  <!-- HISTORIAL -->
+  <section id="v-historial" hidden>
+    <div class="card">
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input type="search" id="q" placeholder="Buscar en tu diario…">
+        </div>
+      <div id="results"></div>
+    </div>
+    <div class="card">
+      <h2>Copia y seguridad</h2>
+      <p class="hint" id="bkHint"></p>
+      <div class="tools">
+        <button class="btn primary" id="bkSave">Guardar copia cifrada</button>
+        <button class="btn" id="bkLoad">Importar copia</button>
+        <button class="btn" id="copyAll">Copiar todo como texto</button>
+        <button class="btn" id="pwChange">Cambiar contraseña</button>
+        <button class="btn" id="lockNow">Bloquear</button>
+      </div>
+      <input type="file" id="bkFile" accept=".json,application/json" hidden>
+    </div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="circle" id="circle"></div>
+  <div class="phase" id="phase">Prepárate</div>
+  <div class="sub" id="breathSub">Respiración en caja · 4 segundos cada fase</div>
+  <button class="btn" id="closeBreath">Cerrar</button>
+</div>
+
+<script>
+(() => {
+  const MOODS = [
+    {v:1,l:'Fatal',e:'😞',c:'var(--m1)'},
+    {v:2,l:'Mal',e:'😕',c:'var(--m2)'},
+    {v:3,l:'Normal',e:'😐',c:'var(--m3)'},
+    {v:4,l:'Bien',e:'🙂',c:'var(--m4)'},
+    {v:5,l:'Genial',e:'😄',c:'var(--m5)'}
+  ];
+  const EMOTIONS = ['Contento','Motivado','Tranquilo','Agradecido','Orgulloso','Ilusionado','Cansado','Estresado','Ansioso','Agobiado','Triste','Frustrado','Enfadado','Solo'];
+  const AREAS = ['Entreno','Estudios','Trabajo','Familia','Amigos','Pareja','Salud','Descanso','Ocio'];
+  const PROMPTS = [
+    '¿Qué es lo que más te ha rondado la cabeza hoy?',
+    '¿Qué ha salido mejor de lo que esperabas?',
+    '¿Hay algo que te pese y no hayas dicho en voz alta?',
+    '¿Con quién has hablado hoy que te haya aportado algo?',
+    'Si pudieras repetir un momento de hoy, ¿cuál sería?',
+    '¿Qué te ha quitado energía hoy? ¿Se podía evitar?',
+    '¿De qué te sientes orgulloso esta semana?',
+    '¿Qué te dirías si fueras tu mejor amigo?',
+    '¿Qué te preocupa ahora mismo? ¿Qué parte depende de ti?',
+    '¿Qué has aprendido hoy, aunque sea algo pequeño?',
+    '¿Cómo ha respondido tu cuerpo hoy: entreno, sueño, comida?',
+    '¿Qué estás evitando hacer y por qué?',
+    '¿Qué ha hecho alguien hoy que te haya gustado?',
+    'Describe el momento más tranquilo del día.',
+    '¿Qué necesitas ahora mismo que no te estás dando?',
+    '¿Qué decisión de hoy repetirías y cuál no?'
+  ];
+
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,'0');
+  const iso = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y,m-1,d); };
+  const addDays = (s,n) => { const d = parse(s); d.setDate(d.getDate()+n); return iso(d); };
+  const todayISO = () => iso(new Date());
+  const cap = t => t.charAt(0).toUpperCase()+t.slice(1);
+  const longDate = s => cap(parse(s).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year: parse(s).getFullYear()===new Date().getFullYear()?undefined:'numeric'}));
+  const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const moodOf = v => MOODS.find(m=>m.v===v);
+
+  let entries = new Map();
+  let currentOpinion = null;
+  let current = todayISO();
+  let view = 'escribir';
+  let calMonth = new Date(); calMonth.setDate(1);
+  let loaded = false;
+
+  /* ---------- almacenamiento ---------- */
+  /* Todo se guarda cifrado (AES-256-GCM) en este dispositivo. La clave sale de la contraseña (PBKDF2) y no se guarda en ningún sitio. */
+  const ITER = 600000;
+  const b64 = u => { let s=''; u=new Uint8Array(u); for(let i=0;i<u.length;i+=8192) s+=String.fromCharCode(...u.subarray(i,i+8192)); return btoa(s); };
+  const unb64 = s => Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  async function deriveKey(pw,salt,iter){
+    const k = await crypto.subtle.importKey('raw',new TextEncoder().encode(pw.normalize('NFC')),'PBKDF2',false,['deriveKey']);
+    return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:iter},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  }
+  async function seal(sec,map){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM',iv},sec.key,new TextEncoder().encode(JSON.stringify(Object.fromEntries(map))));
+    return {app:'mi-diario',v:1,iter:sec.iter,salt:b64(sec.salt),iv:b64(iv),data:b64(ct)};
+  }
+  async function open_(box,pw){
+    const sec = {salt:unb64(box.salt),iter:box.iter}; sec.key = await deriveKey(pw,sec.salt,sec.iter);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(box.iv)},sec.key,unb64(box.data));
+    return {sec,map:new Map(Object.entries(JSON.parse(new TextDecoder().decode(pt))))};
+  }
+  async function newSecret(pw){ const salt=crypto.getRandomValues(new Uint8Array(16)); return {salt,iter:ITER,key:await deriveKey(pw,salt,ITER)}; }
+  const idb = new Promise((res,rej)=>{ const q=indexedDB.open('mi-diario',1); q.onupgradeneeded=()=>q.result.createObjectStore('kv'); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); });
+  idb.catch(()=>{});
+  const kv = async (mode,fn) => { const db=await idb; return new Promise((res,rej)=>{ const x=db.transaction('kv',mode); const r=fn(x.objectStore('kv')); x.oncomplete=()=>res(r.result); x.onerror=x.onabort=()=>rej(x.error); }); };
+  let secret = null, queue = Promise.resolve();
+  const Backend = {
+    read: () => kv('readonly',s=>s.get('box')),
+    persist(){ const p = queue.then(async()=>{ const box = await seal(secret,entries); await kv('readwrite',s=>s.put(box,'box')); }); queue = p.catch(()=>{}); return p; },
+    async save(date,data){ if(isEmpty(data)) entries.delete(date); else entries.set(date,data); await this.persist(); renderAux(); }
+  };
+
+  /* ---------- bloqueo ---------- */
+  let lockMode='', pendingBox=null;
+  function showLock(mode,o){
+    lockMode=mode; $('lock').hidden=false; $('app').classList.add('locked');
+    $('lockTitle').textContent=o.title||'Mi diario'; $('lockText').textContent=o.text; $('lockErr').textContent='';
+    $('pw1').value=$('pw2').value='';
+    ['pw1','pwLabel','lockGo'].forEach(i=>$(i).hidden=!o.go); ['pw2','pw2Label'].forEach(i=>$(i).hidden=!o.two);
+    $('pw1').autocomplete=o.two?'new-password':'current-password'; $('lockGo').textContent=o.go||''; $('lockGo').disabled=false;
+    $('lockAlt').hidden=!o.alt; $('lockAlt').textContent=o.alt||'';
+    if(o.go) $('pw1').focus();
+  }
+  function hideLock(){ $('pw1').value=$('pw2').value=''; $('lock').hidden=true; $('app').classList.remove('locked'); document.querySelectorAll('#editor textarea').forEach(grow); }
+  const askPw = () => showLock('unlock',{text:'Escribe tu contraseña para entrar.',go:'Entrar',alt:'La he olvidado'});
+  const askNew = () => showLock('new',{text:'Elige una contraseña de 8 caracteres o más. Cifra todo lo que escribas. Si la olvidas, nadie puede recuperar el diario: apúntala en un sitio seguro.',go:'Crear diario',two:true});
+  $('lockForm').addEventListener('submit',async e=>{
+    e.preventDefault(); const pw=$('pw1').value, err=x=>{ $('lockErr').textContent=x; $('lockGo').disabled=false; };
+    if($('lockGo').disabled) return; if(!pw) return err('Escribe la contraseña.');
+    if(lockMode==='new'||lockMode==='change'){
+      if(pw.length<8) return err('Tiene que tener 8 caracteres o más.');
+      if(pw!==$('pw2').value) return err('No coinciden.');
+    }
+    $('lockGo').disabled=true; $('lockErr').textContent='';
+    if(lockMode==='new'||lockMode==='change'){
+      const old=secret;
+      try{ secret=await newSecret(pw); await Backend.persist(); }catch(x){ secret=old; return err('Este navegador no deja guardar. Prueba fuera del modo privado.'); }
+      const first=lockMode==='new'; hideLock(); if(first) onData(entries); else setStatus('Contraseña cambiada ✓');
+    } else {
+      try{
+        const r=await open_(lockMode==='import'?pendingBox:await Backend.read(),pw);
+        if(lockMode==='import'){ hideLock(); await merge(r.map); }
+        else{ secret=r.sec; hideLock(); onData(r.map); }
+      }catch(x){ $('pw1').value=''; err('Contraseña incorrecta.'); }
+    }
+  });
+  let wipeAsk=false;
+  $('lockAlt').onclick=async()=>{
+    if(lockMode==='import'||lockMode==='change'){ hideLock(); return; }
+    if(!wipeAsk){ wipeAsk=true; $('lockErr').textContent='Sin la contraseña no se puede abrir. Solo puedes borrar lo que hay en este móvil, empezar de cero e importar una copia cuya contraseña recuerdes.'; $('lockAlt').textContent='Borrar todo y empezar de cero'; return; }
+    await kv('readwrite',s=>s.delete('box')); wipeAsk=false; entries=new Map(); askNew();
+  };
+  async function lockUp(){ await flush(); await queue; if(!dirty) location.reload(); }
+  $('lockNow').onclick=lockUp;
+  $('pwChange').onclick=async()=>{ await flush(); showLock('change',{title:'Cambiar contraseña',text:'Las copias que ya hayas guardado se siguen abriendo con la contraseña antigua.',go:'Cambiar',two:true,alt:'Cancelar'}); };
+  let hiddenAt=0;
+  document.addEventListener('visibilitychange',()=>{
+    $('app').classList.toggle('veil',document.hidden);
+    if(document.hidden) hiddenAt=Date.now(); else if(secret&&hiddenAt&&Date.now()-hiddenAt>120000){ $('app').classList.add('locked'); lockUp().then(()=>{ if(dirty) $('app').classList.remove('locked'); }); }
+  });
+
+  /* ---------- copias ---------- */
+  const bkNote = () => { let d=null; try{ d=localStorage.getItem('mi-diario-copia'); }catch(e){} $('bkHint').textContent='El diario solo está en este dispositivo. '+(d?'Última copia: '+longDate(d)+'.':'Todavía no has guardado ninguna copia.')+' La copia se abre con tu contraseña.'; };
+  $('bkSave').onclick=async()=>{
+    await flush(); const name='diario-'+todayISO()+'.json', blob=new Blob([JSON.stringify(await seal(secret,entries))],{type:'application/json'});
+    const done=()=>{ try{ localStorage.setItem('mi-diario-copia',todayISO()); }catch(e){} bkNote(); };
+    const dl=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); done(); };
+    const f=new File([blob],name,{type:'application/json'});
+    if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})) navigator.share({files:[f]}).then(done,e=>{ if(e.name!=='AbortError') dl(); }); else dl();
+  };
+  $('bkLoad').onclick=()=>$('bkFile').click();
+  $('bkFile').onchange=async e=>{
+    const f=e.target.files[0]; e.target.value=''; if(!f) return; await flush();
+    try{
+      const d=JSON.parse(await f.text()); if(d.app!=='mi-diario') throw 0;
+      if(d.entries) return await merge(new Map(Object.entries(d.entries)));
+      if(!d.data) throw 0;
+      pendingBox=d; showLock('import',{title:'Importar copia',text:'Escribe la contraseña que tenías cuando guardaste esta copia.',go:'Importar',alt:'Cancelar'});
+    }catch(x){ setStatus('Ese archivo no es una copia de este diario.',true); }
+  };
+  async function merge(m){
+    let n=0; const arr=v=>Array.isArray(v)?v.map(String):[], s=v=>typeof v==='string'?v:'';
+    for(const [d,x] of m){
+      if(!/^\d{4}-\d\d-\d\d$/.test(d)||!x) continue;
+      const old=entries.get(d); if(old&&(old.updatedAt||'')>=(x.updatedAt||'')) continue;
+      entries.set(d,{...x,date:d,emotions:arr(x.emotions),areas:arr(x.areas),gratitude:[0,1,2].map(i=>s((x.gratitude||[])[i])),text:s(x.text),feelings:s(x.feelings),win:s(x.win),improve:s(x.improve)}); n++;
+    }
+    await Backend.persist(); fill(entries.get(current)); renderAux();
+    setStatus(n===1?'1 día importado ✓':n+' días importados ✓');
+  }
+
+  function isEmpty(d){
+    return !d.mood && !d.energy && (d.sleep===null||d.sleep===undefined) && !d.emotions.length && !d.areas.length
+      && !d.text.trim() && !d.feelings.trim() && !d.gratitude.some(g=>g.trim()) && !d.win.trim() && !d.improve.trim();
+  }
+
+  function setStatus(t,err){ const s=$('status'); s.textContent=t; s.classList.toggle('err',!!err); }
+
+  /* ---------- editor ---------- */
+  function build(){
+    $('moods').innerHTML = MOODS.map(m=>`<button class="mood" data-v="${m.v}" style="--mc:${m.c}"><span>${m.e}</span>${m.l}</button>`).join('');
+    $('energy').innerHTML = [1,2,3,4,5].map(v=>`<button class="chip" data-v="${v}">${v}</button>`).join('');
+    $('emotions').innerHTML = EMOTIONS.map(e=>`<button class="chip" data-v="${e}">${e}</button>`).join('');
+    $('areas').innerHTML = AREAS.map(e=>`<button class="chip" data-v="${e}">${e}</button>`).join('');
+    $('legend').innerHTML = MOODS.map(m=>`<span><i style="background:${m.c}"></i>${m.l}</span>`).join('') + '<span><i style="background:var(--muted);border-radius:50%;width:6px;height:6px"></i>Escrito sin ánimo</span>';
+
+    const single = (box) => box.addEventListener('click',e=>{
+      const b=e.target.closest('button'); if(!b) return;
+      const was=b.classList.contains('on');
+      box.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+      if(!was) b.classList.add('on');
+      changed();
+    });
+    const multi = (box) => box.addEventListener('click',e=>{
+      const b=e.target.closest('button'); if(!b) return;
+      b.classList.toggle('on'); changed();
+    });
+    single($('moods')); single($('energy')); multi($('emotions')); multi($('areas'));
+    document.querySelectorAll('#editor textarea, #editor input').forEach(el=>{
+      el.addEventListener('input',()=>{ if(el.tagName==='TEXTAREA') grow(el); changed(); });
+    });
+  }
+
+  function grow(el){ el.style.height='auto'; el.style.height=el.scrollHeight+2+'px'; }
+
+  function collect(){
+    const sel = id => [...$(id).querySelectorAll('.on')].map(b=>b.dataset.v);
+    const one = id => { const v=sel(id)[0]; return v?Number(v):null; };
+    const sl = $('sleep').value;
+    return {
+      date: current,
+      mood: one('moods'), energy: one('energy'),
+      sleep: sl===''?null:Math.max(0,Math.min(16,Number(sl))),
+      emotions: sel('emotions'), areas: sel('areas'),
+      text: $('text').value, feelings: $('feelings').value,
+      gratitude: [0,1,2].map(i=>document.querySelector(`[data-g="${i}"]`).value),
+      win: $('win').value, improve: $('improve').value,
+      opinion: currentOpinion
+    };
+  }
+
+  function fill(d){
+    d = d || {};
+    const mark = (id,vals) => $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',vals.includes(b.dataset.v)));
+    mark('moods', d.mood?[String(d.mood)]:[]);
+    mark('energy', d.energy?[String(d.energy)]:[]);
+    mark('emotions', d.emotions||[]);
+    mark('areas', d.areas||[]);
+    $('sleep').value = (d.sleep===null||d.sleep===undefined)?'':d.sleep;
+    $('text').value = d.text||''; $('feelings').value = d.feelings||'';
+    [0,1,2].forEach(i=>document.querySelector(`[data-g="${i}"]`).value=(d.gratitude||[])[i]||'');
+    $('win').value = d.win||''; $('improve').value = d.improve||'';
+    currentOpinion = d.opinion||null; renderOpinion();
+    document.querySelectorAll('#editor textarea').forEach(grow);
+    updateWords();
+    resetDel();
+  }
+
+  function sameAsStored(){
+    const a = collect(); const b = entries.get(current);
+    const norm = x => JSON.stringify({...x, updatedAt:undefined, date:undefined});
+    if(!b) return isEmpty(a);
+    return norm(a)===norm({mood:null,energy:null,sleep:null,emotions:[],areas:[],text:'',feelings:'',gratitude:['','',''],win:'',improve:'',opinion:null,...b});
+  }
+
+  function updateWords(){
+    const t = ($('text').value+' '+$('feelings').value).trim();
+    const n = t?t.split(/\s+/).length:0;
+    $('wordCount').textContent = n+(n===1?' palabra':' palabras');
+  }
+
+  function showDate(){
+    $('dateLabel').textContent = current===todayISO()?'Hoy · '+parse(current).toLocaleDateString('es-ES',{day:'numeric',month:'long'}):longDate(current);
+    $('nextDay').disabled = current>=todayISO();
+    fill(entries.get(current));
+  }
+
+  async function goTo(date){
+    await flush();
+    current = date;
+    showDate();
+    window.scrollTo({top:0});
+  }
+
+  /* ---------- guardado ---------- */
+  let dirty=null, saveTimer=null, inflight=false, again=false;
+  function changed(){
+    updateWords();
+    $('opAsk').disabled = !hasContent();
+    dirty = collect();
+    setStatus('Escribiendo…');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(flush, 1200);
+  }
+  async function flush(){
+    clearTimeout(saveTimer);
+    if(!dirty) return;
+    if(inflight){ again=true; return; }
+    const job = dirty; dirty=null; inflight=true;
+    job.updatedAt = new Date().toISOString();
+    const date = job.date; const data = {...job};
+    setStatus('Guardando…');
+    try{
+      await Backend.save(date,data);
+      setStatus('Guardado ✓');
+    }catch(e){
+      dirty = dirty||job; setStatus('No se ha podido guardar. Guarda una copia ahora.',true);
+    }
+    inflight=false;
+    if(again){ again=false; flush(); }
+  }
+  window.addEventListener('beforeunload',()=>{ if(dirty) flush(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) flush(); });
+
+  /* ---------- datos entrantes ---------- */
+  function onData(m){
+    entries = m;
+    if(!loaded){
+      loaded = true;
+      $('editor').classList.remove('disabled');
+      setStatus('Cifrado en este dispositivo');bkNote();
+      showDate();
+    } else if(!dirty && !inflight && !sameAsStored()){
+      const active = document.activeElement;
+      if(!(active && $('editor').contains(active) && /INPUT|TEXTAREA/.test(active.tagName))) fill(entries.get(current));
+    }
+    renderAux();
+  }
+
+  function renderAux(){
+    if(view==='calendario') renderCal();
+    if(view==='tendencias') renderStats();
+    if(view==='historial') renderHistory();
+  }
+
+  /* ---------- borrar ---------- */
+  function resetDel(){ $('delWrap').innerHTML='<button class="linkbtn danger" id="delBtn">Borrar este día</button>'; }
+  $('delWrap').addEventListener('click',async e=>{
+    const id=e.target.id;
+    if(id==='delBtn'){ $('delWrap').innerHTML='¿Seguro? <button class="linkbtn danger" id="delYes">Sí, borrar</button> · <button class="linkbtn" id="delNo">Cancelar</button>'; }
+    if(id==='delNo') resetDel();
+    if(id==='delYes'){ fill(null); dirty = collect(); await flush(); }
+  });
+
+  /* ---------- calendario ---------- */
+  function renderCal(){
+    const y=calMonth.getFullYear(), mo=calMonth.getMonth();
+    $('monthLabel').textContent = cap(calMonth.toLocaleDateString('es-ES',{month:'long',year:'numeric'}));
+    const first = new Date(y,mo,1); const offset=(first.getDay()+6)%7;
+    const days = new Date(y,mo+1,0).getDate();
+    const t = todayISO();
+    let h = ['L','M','X','J','V','S','D'].map(d=>`<div class="wd">${d}</div>`).join('');
+    for(let i=0;i<offset;i++) h+='<div class="day out"></div>';
+    for(let d=1; d<=days; d++){
+      const s = iso(new Date(y,mo,d)); const en = entries.get(s); const m = en&&moodOf(en.mood);
+      const cls = ['day']; if(s===t) cls.push('today'); if(s>t) cls.push('future');
+      const style = m?`style="background:color-mix(in srgb,${m.c} 28%,var(--card));border-color:${m.c}"`:'';
+      h+=`<button class="${cls.join(' ')}" data-d="${s}" ${style} ${s>t?'disabled':''}>${d}${m?`<span class="e">${m.e}</span>`:(en?'<span class="dot"></span>':'')}</button>`;
+    }
+    $('cal').innerHTML = h;
+    const nm = new Date(y,mo+1,1);
+    $('nextMonth').disabled = nm>new Date();
+  }
+  $('cal').addEventListener('click',e=>{ const b=e.target.closest('[data-d]'); if(b && !b.disabled){ switchView('escribir'); goTo(b.dataset.d); } });
+  $('prevMonth').onclick=()=>{ calMonth.setMonth(calMonth.getMonth()-1); renderCal(); };
+  $('nextMonth').onclick=()=>{ calMonth.setMonth(calMonth.getMonth()+1); renderCal(); };
+
+  /* ---------- tendencias ---------- */
+  function lastNDays(n){ const out=[]; const t=todayISO(); for(let i=n-1;i>=0;i--) out.push(addDays(t,-i)); return out; }
+  function streak(){
+    let d = todayISO(); if(!entries.has(d)) d = addDays(d,-1);
+    let n=0; while(entries.has(d)){ n++; d=addDays(d,-1); } return n;
+  }
+  const avg = a => a.length? a.reduce((x,y)=>x+y,0)/a.length : null;
+  const fmt = (v,dec=1) => v===null?'—':v.toLocaleString('es-ES',{maximumFractionDigits:dec,minimumFractionDigits:dec});
+
+  function renderStats(){
+    const days30 = lastNDays(30);
+    const e30 = days30.map(d=>entries.get(d)).filter(Boolean);
+    const moods30 = e30.map(e=>e.mood).filter(Boolean);
+    const sleep30 = e30.map(e=>e.sleep).filter(v=>typeof v==='number');
+    $('tiles').innerHTML = [
+      [entries.size,'días escritos'],
+      [streak(), 'días seguidos'],
+      [fmt(avg(moods30)),'ánimo medio (30 d)'],
+      [sleep30.length?fmt(avg(sleep30))+' h':'—','sueño medio (30 d)']
+    ].map(([v,l])=>`<div class="tile"><div class="v">${v}</div><div class="l">${l}</div></div>`).join('');
+
+    // aviso suave si llevas una racha baja
+    const last7 = lastNDays(7).map(d=>entries.get(d)).filter(e=>e&&e.mood).map(e=>e.mood);
+    $('lowNote').innerHTML = (last7.length>=3 && avg(last7)<=2)
+      ? '<div class="banner">Llevas unos días por debajo de lo normal. Escribirlo ayuda, pero contárselo a alguien de confianza ayuda más. Si se alarga, merece la pena hablarlo con un profesional.</div>' : '';
+
+    // gráfico de ánimo
+    if(!moods30.length){ $('moodChart').innerHTML='<div class="empty">Cuando marques tu ánimo unos días, verás aquí la evolución.</div>'; }
+    else{
+      const W=600,H=170,pl=22,pb=22,pt=8; const bw=(W-pl)/30;
+      let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ánimo de los últimos 30 días">`;
+      [1,3,5].forEach(v=>{ const y=pt+(H-pt-pb)*(1-v/5); s+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="0" y="${y+4}">${v}</text>`; });
+      days30.forEach((d,i)=>{
+        const en=entries.get(d); const x=pl+i*bw+2;
+        if(en&&en.mood){ const m=moodOf(en.mood); const h=(H-pt-pb)*en.mood/5; s+=`<rect x="${x}" y="${H-pb-h}" width="${bw-4}" height="${h}" rx="3" fill="${m.c}"><title>${longDate(d)}: ${m.l}</title></rect>`; }
+        else s+=`<rect x="${x}" y="${H-pb-2}" width="${bw-4}" height="2" rx="1" fill="var(--line)"/>`;
+        if(i%5===0||i===29){ s+=`<text x="${x+(bw-4)/2}" y="${H-6}" text-anchor="middle">${parse(d).getDate()}/${parse(d).getMonth()+1}</text>`; }
+      });
+      $('moodChart').innerHTML = s+'</svg>';
+    }
+
+    // emociones
+    const cnt={}; e30.forEach(e=>(e.emotions||[]).forEach(x=>cnt[x]=(cnt[x]||0)+1));
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,7);
+    const max=top.length?top[0][1]:1;
+    $('emoList').innerHTML = top.length? '<div class="barlist">'+top.map(([k,v])=>`<div class="barrow"><span>${esc(k)}</span><div class="bar"><i style="width:${v/max*100}%"></i></div><span class="n">${v} ${v===1?'día':'días'}</span></div>`).join('')+'</div>'
+      : '<div class="empty">Aún no has marcado emociones este mes.</div>';
+
+    // ánimo por área
+    const by={}; entries.forEach(e=>{ if(!e.mood) return; (e.areas||[]).forEach(a=>{ (by[a]=by[a]||[]).push(e.mood); }); });
+    const rows=Object.entries(by).filter(([,v])=>v.length>=2).map(([k,v])=>[k,avg(v),v.length]).sort((a,b)=>b[1]-a[1]);
+    $('areaList').innerHTML = rows.length? '<div class="barlist">'+rows.map(([k,a,n])=>`<div class="barrow"><span>${esc(k)} <span style="color:var(--muted)">(${n})</span></span><div class="bar"><i style="width:${a/5*100}%;background:${moodOf(Math.round(a)).c}"></i></div><span class="n">${fmt(a)}</span></div>`).join('')+'</div>'
+      : '<div class="empty">Marca ánimo y lo que ha marcado tu día durante unos días y aquí verás qué te sienta mejor.</div>';
+  }
+
+  /* ---------- historial ---------- */
+  function haystack(e){ return [e.text,e.feelings,...(e.gratitude||[]),e.win,e.improve,...(e.emotions||[]),...(e.areas||[])].join(' \n '); }
+  function snippet(e,q){
+    const full = haystack(e).replace(/\s+/g,' ').trim();
+    if(!q) return esc(full.slice(0,180));
+    const i = full.toLowerCase().indexOf(q.toLowerCase());
+    const start = Math.max(0,i-60); const part = full.slice(start, start+180);
+    return (start>0?'…':'')+esc(part).replace(new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi'),m=>`<mark>${m}</mark>`);
+  }
+  function renderHistory(){
+    const q = $('q').value.trim();
+    const list = [...entries.entries()].sort((a,b)=>a[0]<b[0]?1:-1)
+      .filter(([,e])=>!q || haystack(e).toLowerCase().includes(q.toLowerCase()));
+    if(!list.length){ $('results').innerHTML = `<div class="empty">${q?'No hay nada que coincida.':'Todavía no has escrito ningún día.'}</div>`; return; }
+    $('results').innerHTML = list.map(([d,e])=>{ const m=moodOf(e.mood);
+      return `<div class="entry" data-d="${d}"><div class="h">${m?m.e:'📝'} ${esc(longDate(d))}</div><div class="s">${snippet(e,q)||'<i>Sin texto</i>'}</div></div>`; }).join('');
+  }
+  $('q').addEventListener('input',renderHistory);
+  $('results').addEventListener('click',e=>{ const r=e.target.closest('[data-d]'); if(r){ switchView('escribir'); goTo(r.dataset.d); } });
+  $('copyAll').addEventListener('click',async()=>{
+    const txt=[...entries.entries()].sort((a,b)=>a[0]<b[0]?-1:1).map(([d,e])=>{
+      const m=moodOf(e.mood); const L=[`# ${longDate(d)}`];
+      if(m) L.push(`Ánimo: ${m.l}`); if(e.energy) L.push(`Energía: ${e.energy}/5`); if(typeof e.sleep==='number') L.push(`Sueño: ${e.sleep} h`);
+      if(e.emotions?.length) L.push(`Emociones: ${e.emotions.join(', ')}`); if(e.areas?.length) L.push(`Áreas: ${e.areas.join(', ')}`);
+      if(e.text?.trim()) L.push('', e.text.trim()); if(e.feelings?.trim()) L.push('', 'Lo que llevo dentro:', e.feelings.trim());
+      const g=(e.gratitude||[]).filter(x=>x.trim()); if(g.length) L.push('', 'Cosas buenas:', ...g.map(x=>'- '+x));
+      if(e.win?.trim()) L.push('Victoria: '+e.win.trim()); if(e.improve?.trim()) L.push('Mañana mejoro en: '+e.improve.trim());
+      return L.join('\n'); }).join('\n\n');
+    try{ await navigator.clipboard.writeText(txt||'(diario vacío)'); $('copyAll').textContent='Copiado ✓'; }
+    catch(e){ $('copyAll').textContent='No se pudo copiar'; }
+    setTimeout(()=>$('copyAll').textContent='Copiar todo como texto',2000);
+  });
+
+  /* ---------- opinión sincera ---------- */
+  const OP_RULES = `Eres un colega de confianza de alguien que lleva un diario personal. Él te ha pedido expresamente una opinión SINCERA sobre lo que ha escrito hoy: que le hables de tú, como un amigo que le habla claro, con la verdad por delante y sin regalarle los oídos.
+
+Cómo responder:
+- En español de España, tono cercano y directo, como le hablaría un colega. Nada de frases de taza de café ni de psicólogo de manual.
+- Primero demuestra que has entendido lo que le pasa, en una o dos frases y con sus propias palabras, no con generalidades.
+- Luego di lo que piensas de verdad: si algo está bien llevado, dilo; si ves excusas, contradicciones, algo que se repite de otros días o una forma de pensar que le está perjudicando, díselo claro y explica por qué. No le des la razón solo por dársela.
+- Sé honesto pero no cruel: la idea es ayudarle, no hundirle.
+- Cierra con UNA cosa concreta que podría hacer mañana o una pregunta que le haga pensar.
+- Entre 120 y 220 palabras, en párrafos cortos, sin listas ni títulos ni markdown.
+- No inventes datos que no estén en el diario. No diagnostiques nada.
+- Si lo que escribe deja ver un malestar fuerte o que lleva tiempo mal, díselo con cariño y anímale a hablarlo con alguien de confianza o con un profesional. Si hubiera cualquier indicio de que piensa en hacerse daño, deja todo lo demás: háblale con calma y cercanía y dile que puede llamar ahora al 024 (atención a la conducta suicida, gratuito, 24 h) o al 112 si es urgente.`;
+
+  function entryToText(d, e, full){
+    const m = moodOf(e.mood); const L = [`[${longDate(d)}]`];
+    if(m) L.push(`Ánimo: ${m.l} (${e.mood}/5)`);
+    if(e.energy) L.push(`Energía: ${e.energy}/5`);
+    if(typeof e.sleep==='number') L.push(`Sueño: ${e.sleep} h`);
+    if(e.emotions?.length) L.push(`Emociones: ${e.emotions.join(', ')}`);
+    if(e.areas?.length) L.push(`Qué marcó el día: ${e.areas.join(', ')}`);
+    const cut = (t,n) => { t=(t||'').trim(); return full||t.length<=n ? t : t.slice(0,n)+'…'; };
+    if(e.text?.trim()) L.push(`Su día: ${cut(e.text,350)}`);
+    if(e.feelings?.trim()) L.push(`Lo que lleva dentro: ${cut(e.feelings,350)}`);
+    const g=(e.gratitude||[]).filter(x=>x.trim()); if(g.length) L.push(`Cosas buenas: ${g.join('; ')}`);
+    if(e.win?.trim()) L.push(`Victoria del día: ${e.win.trim()}`);
+    if(e.improve?.trim()) L.push(`Mañana quiere mejorar en: ${e.improve.trim()}`);
+    return L.join('\n');
+  }
+
+  function buildPrompt(date, today){
+    const prev = [];
+    for(let i=1;i<=7;i++){ const d=addDays(date,-i); const e=entries.get(d); if(e) prev.push(entryToText(d,e,false)); }
+    return OP_RULES
+      + `\n\n=== LO QUE HA ESCRITO HOY ===\n${entryToText(date,today,true).slice(0,12000)}`
+      + (prev.length ? `\n\n=== CONTEXTO: SUS DÍAS ANTERIORES (solo para detectar patrones, no los resumas) ===\n${prev.reverse().join('\n\n')}` : '')
+      + `\n\nEscribe ahora tu opinión sincera sobre lo de hoy.`;
+  }
+
+  function hasContent(){ const c=collect(); return !!(c.text.trim()||c.feelings.trim()); }
+
+  const OP_HINT = 'Esta app no lleva IA. El botón copia lo de hoy y los 7 días anteriores para que lo pegues en Claude. Ojo: al pegarlo, ese texto sale del móvil.';
+  function renderOpinion(){
+    $('opOut').textContent = currentOpinion?.text || '';
+    $('opMeta').textContent = currentOpinion?.at ? 'Opinión del '+new Date(currentOpinion.at).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}) : '';
+    $('opAsk').disabled = !hasContent(); $('opHint').textContent = OP_HINT;
+  }
+  $('opAsk').onclick = async()=>{
+    const txt = buildPrompt(current, collect());
+    try{ await navigator.clipboard.writeText(txt); $('opAsk').textContent='Copiado, pégalo en Claude ✓'; }catch(e){ $('opAsk').textContent='No se pudo copiar'; }
+    setTimeout(()=>$('opAsk').textContent='Copiar para Claude',2500);
+  };
+
+  /* ---------- preguntas ---------- */
+  let pi = Math.floor(Math.random()*PROMPTS.length);
+  const showPrompt = ()=> $('promptText').textContent = PROMPTS[pi];
+  $('newPrompt').onclick=()=>{ pi=(pi+1)%PROMPTS.length; showPrompt(); };
+  $('usePrompt').onclick=()=>{ const t=$('text'); t.value = (t.value.trim()? t.value.replace(/\s*$/,'')+'\n\n':'') + PROMPTS[pi]+'\n'; grow(t); t.focus(); t.setSelectionRange(t.value.length,t.value.length); changed(); };
+
+  /* ---------- respiración ---------- */
+  let breathTimer=null;
+  function startBreath(){
+    $('overlay').classList.add('on');
+    const phases=[['Inhala',true],['Mantén',true],['Exhala',false],['Mantén',false]];
+    let i=0, total=16;
+    const step=()=>{
+      if(total--<=0){ $('phase').textContent='Bien hecho'; $('breathSub').textContent='Vuelve a escribir cuando quieras'; $('circle').classList.remove('big'); return; }
+      const [t,big]=phases[i%4]; $('phase').textContent=t; $('circle').classList.toggle('big',big);
+      $('breathSub').textContent=`Ciclo ${Math.floor(i/4)+1} de 4`; i++;
+      breathTimer=setTimeout(step,4000);
+    };
+    $('phase').textContent='Prepárate'; breathTimer=setTimeout(step,1200);
+  }
+  $('breathe').onclick=startBreath;
+  $('closeBreath').onclick=()=>{ clearTimeout(breathTimer); $('overlay').classList.remove('on'); $('circle').classList.remove('big'); };
+
+  /* ---------- navegación ---------- */
+  function switchView(v){
+    view=v;
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+    ['escribir','calendario','tendencias','historial'].forEach(x=>$('v-'+x).hidden = x!==v);
+    if(v!=='escribir') flush();
+    renderAux();
+  }
+  $('tabs').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) switchView(b.dataset.v); });
+  $('prevDay').onclick=()=>goTo(addDays(current,-1));
+  $('nextDay').onclick=()=>{ if(current<todayISO()) goTo(addDays(current,1)); };
+
+  build(); showPrompt();
+  $('dateLabel').textContent='Hoy';
+  Backend.read().then(b=>b?askPw():askNew(),()=>showLock('off',{text:'Este navegador no deja guardar datos. Prueba fuera del modo privado.'}));
+  navigator.storage?.persist?.().catch(()=>{});
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
